@@ -10,7 +10,20 @@ class EcranPrincipal extends StatefulWidget {
 }
 
 class _EcranPrincipalState extends State<EcranPrincipal> {
+  final nombreController = TextEditingController();
   String _message = 'Aucun test effectué.';
+  /*final ImagePicker _picker = ImagePicker();
+  XFile? _selectedImage;
+  String? _imageUrl; // URL de l'image stockée sur le serveur
+
+  Future<void> _pickImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image == null) return;
+
+    setState(() {
+      _selectedImage = image;
+    });
+  }*/
 
   // Les deux méthodes suivantes servent seulement à vérifier que les
   // émulateurs répondent. À remplacer par ce qui est demandé dans l'énoncé.
@@ -51,6 +64,20 @@ class _EcranPrincipalState extends State<EcranPrincipal> {
     });
   }
 
+  void _ajouter() {
+    FirebaseFirestore.instance.collection('nombres').add({
+      'valeur': nombreController.text,
+    });
+
+    nombreController.clear();
+  }
+
+  @override
+  void dispose() {
+    nombreController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -63,19 +90,58 @@ class _EcranPrincipalState extends State<EcranPrincipal> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ElevatedButton(
-              onPressed: _testerFirestore,
-              child: const Text('Tester Firestore'),
+            Expanded(
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: Container(height: 200, color: Colors.red),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Container(height: 200, color: Colors.orange),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Container(height: 200, color: Colors.yellow),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Container(height: 200, color: Colors.pink),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _testerStorage,
-              child: const Text('Tester Storage'),
+
+            TextField(
+              controller: nombreController,
+              decoration: const InputDecoration(labelText: 'Nombre entier'),
             ),
-            const SizedBox(height: 16),
-            Text(_message),
+
+            ElevatedButton(onPressed: _ajouter, child: const Text('Ajouter')),
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Container(height: 400, color: Colors.blue),
+                ),
+                Column(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Container(height: 200, color: Colors.green),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
       ),
     );
   }
