@@ -197,3 +197,7 @@ class _EcranPrincipalState extends State<EcranPrincipal> {
     );
   }
 }
+
+
+//flutter pub add image_picker
+
