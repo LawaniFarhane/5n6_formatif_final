@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 class EcranPrincipal extends StatefulWidget {
   const EcranPrincipal({super.key});
@@ -11,19 +13,30 @@ class EcranPrincipal extends StatefulWidget {
 
 class _EcranPrincipalState extends State<EcranPrincipal> {
   final nombreController = TextEditingController();
+
   String _message = 'Aucun test effectué.';
-  /*final ImagePicker _picker = ImagePicker();
+
+  final ImagePicker _picker = ImagePicker();
   XFile? _selectedImage;
   String? _imageUrl; // URL de l'image stockée sur le serveur
 
   Future<void> _pickImage() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+
     if (image == null) return;
 
+    final ref = FirebaseStorage.instance.ref('lawani-farhane');
+
+    await ref.putFile(File(image.path));
+
+    final url = await ref.getDownloadURL();
+
+    if (!mounted) return;
+
     setState(() {
-      _selectedImage = image;
+      _imageUrl = url;
     });
-  }*/
+  }
 
   // Les deux méthodes suivantes servent seulement à vérifier que les
   // émulateurs répondent. À remplacer par ce qui est demandé dans l'énoncé.
@@ -64,9 +77,13 @@ class _EcranPrincipalState extends State<EcranPrincipal> {
     });
   }
 
-  void _ajouter() {
-    FirebaseFirestore.instance.collection('nombres').add({
-      'valeur': nombreController.text,
+  Future<void> _ajouter() async {
+    final nombre = int.tryParse(nombreController.text);
+
+    if (nombre == null) return;
+
+    await FirebaseFirestore.instance.collection('nombres').add({
+      'valeur': nombre,
     });
 
     nombreController.clear();
@@ -81,6 +98,16 @@ class _EcranPrincipalState extends State<EcranPrincipal> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: Drawer(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: _imageUrl != null
+                ? Image.network(_imageUrl!)
+                : const Text('Aucune image'),
+          ),
+        ),
+      ),
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('Examen final'),
@@ -113,33 +140,57 @@ class _EcranPrincipalState extends State<EcranPrincipal> {
               ),
             ),
 
+            const SizedBox(height: 16),
+
             TextField(
               controller: nombreController,
-              decoration: const InputDecoration(labelText: 'Nombre entier'),
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Nombre entier',
+                border: OutlineInputBorder(),
+              ),
             ),
 
+            Spacer(),
+
             ElevatedButton(onPressed: _ajouter, child: const Text('Ajouter')),
-            Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Container(height: 400, color: Colors.blue),
-                ),
-                Column(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: Container(height: 200, color: Colors.green),
+
+            const SizedBox(height: 16),
+
+            Expanded(
+              flex: 2,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: Container(color: Colors.blue)),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: ElevatedButton(
+                              onPressed: () {},
+                              child: const Text('Bouton'),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(
+                            width: double.infinity,
+                            color: Colors.green,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: _pickImage,
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),
