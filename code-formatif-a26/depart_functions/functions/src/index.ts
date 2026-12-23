@@ -16,6 +16,7 @@ export const doubler = onCall((request) => {
 
     logger.info("Nombre reçu :", nombre);
     logger.info("Résultat calculé :", resultat);
+    //logger.info("Calcul", {nombre, resultat});
 
     return {
         resultat: resultat

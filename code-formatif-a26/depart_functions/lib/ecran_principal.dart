@@ -10,25 +10,18 @@ class EcranPrincipal extends StatefulWidget {
 
 class _EcranPrincipalState extends State<EcranPrincipal> {
   String _resultat = 'Aucun résultat';
+  int? resultat;
 
-  Future<void> _calculerDouble() async {
-    try {
-      final fonction = FirebaseFunctions.instance.httpsCallable('doubler');
+  Future<void> calculer() async {
+    final reponse = await FirebaseFunctions.instance
+        .httpsCallable('doubler')
+        .call({'nombre': 1234567});
 
-      final reponse = await fonction.call({'nombre': 1234567});
+    if (!mounted) return;
 
-      if (!mounted) return;
-
-      setState(() {
-        _resultat = reponse.data['resultat'].toString();
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        _resultat = 'Erreur : $e';
-      });
-    }
+    setState(() {
+      resultat = (reponse.data['resultat'] as num).toInt();
+    });
   }
 
   @override
@@ -44,10 +37,7 @@ class _EcranPrincipalState extends State<EcranPrincipal> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ElevatedButton(
-              onPressed: _calculerDouble,
-              child: const Text('Calculer'),
-            ),
+            ElevatedButton(onPressed: calculer, child: const Text('Calculer')),
 
             const SizedBox(height: 16),
 
